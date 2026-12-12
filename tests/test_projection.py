@@ -67,3 +67,29 @@ class ProjectionTests(unittest.TestCase):
             report = projection.coverage_by_edition(db, {'scope': {'scope': 'moor-valley', 'office': 'waybill-desk', 'day': '1921-07-01', 'code': 'ＲＶ ７'}['scope']})
         self.assertEqual(report['coverage'][0]['active_records'], 2)
         self.assertEqual(report['coverage'][0]['edition'], self.sample['edition'])
+
+    def test_verbatim_reprint_is_reanchored_to_original_batch_on_restore(self):
+        original = self.sample['entries'][0]
+        self.assertEqual(original['id'], self.id)
+        # The archive reprints the identical text under a new batch/revision.
+        self.put('verbatim-reprint', [dict(original, revision=2)], 1)
+        restored = self.app.dispatch('restore-publication', {
+            'expected_generation': 2, 'generation': 1, 'reason': 'restore the first print'})[0]
+        restored_generation = restored['generation']
+        with self.app.storage.connection() as db:
+            rows = projection.view(db, restored_generation)
+            east = next(row for row in rows if row['id'] == self.id)
+            self.assertEqual(east['edition'], self.sample['edition'])
+            self.assertEqual(east['source_revision'], 1)
+            report = projection.coverage_by_edition(
+                db, {'generation': restored_generation, 'scope': original['scope']})
+            counts = {item['edition']: item['active_records'] for item in report['coverage']}
+            self.assertEqual(counts.get(self.sample['edition']), 2)
+            self.assertNotIn('verbatim-reprint', counts)
+        # The highest revision ever seen (2) still fences late old records.
+        late = self.put('late-old-record', [dict(original, revision=1)], restored_generation)
+        self.assertEqual(late['ignored'], 1)
+        with self.app.storage.connection() as db:
+            omission = projection.omissions(db, {'generation': restored_generation + 1})['omissions'][0]
+            self.assertEqual(omission['reason'], 'revision_fence')
+            self.assertEqual(omission['current_revision'], 2)

@@ -1,0 +1,62 @@
+[
+  {
+    "action": "configure-lottery-cylinder",
+    "data": {
+      "round": "lottery-demo-round",
+      "cylinder": "lottery-demo-cyl",
+      "entries": [
+        {"id": "jia", "code": "RM-01", "edition": "first-edition", "revision": 1},
+        {"id": "yi", "code": "RM-02", "edition": "first-edition", "revision": 1},
+        {"id": "bing", "code": "RM-03", "edition": "first-edition", "revision": 1},
+        {"id": "ding", "code": "RM-04", "edition": "first-edition", "revision": 1}
+      ],
+      "groups": [["jia", "yi"], ["bing", "ding"]]
+    },
+    "expect": {
+      "cylinder_id": "lottery-demo-cyl",
+      "status": "configured",
+      "n": 4,
+      "tag_count": 12
+    }
+  },
+  {
+    "action": "draw-lottery-tag",
+    "data": {
+      "cylinder": "lottery-demo-cyl",
+      "tag_number": 1
+    },
+    "expect": {
+      "status": "opened"
+    }
+  },
+  {
+    "action": "submit-lottery-verification",
+    "data": {
+      "cylinder": "lottery-demo-cyl",
+      "verifications": [
+        {"id": "jia", "misprinted": true},
+        {"id": "bing", "misprinted": true}
+      ]
+    },
+    "expect": {
+      "status": "verified"
+    }
+  },
+  {
+    "action": "read-lottery-cylinder",
+    "data": {
+      "cylinder": "lottery-demo-cyl"
+    },
+    "expect": {
+      "status": "verified"
+    }
+  },
+  {
+    "action": "draw-lottery-tag",
+    "data": {
+      "cylinder": "lottery-demo-cyl",
+      "tag_number": 2
+    },
+    "error": 409
+  }
+]

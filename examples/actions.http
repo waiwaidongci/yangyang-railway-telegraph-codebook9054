@@ -193,3 +193,70 @@ Content-Type: application/json
 {
   "scope": "moor-valley"
 }
+
+###
+
+# 16. Lottery: configure the twelve-tag cylinder for a restored four-code edition.
+#     Groups may overlap; the service returns the settled tags plus both sides'
+#     optimum figures and the Pareto frontier.
+POST {{base}}/v1/actions/configure-lottery-cylinder
+Content-Type: application/json
+
+{
+  "round": "lottery-demo-round",
+  "cylinder": "lottery-demo-cyl",
+  "entries": [
+    {"id": "jia", "code": "RM-01", "edition": "first-edition", "revision": 1},
+    {"id": "yi", "code": "RM-02", "edition": "first-edition", "revision": 1},
+    {"id": "bing", "code": "RM-03", "edition": "first-edition", "revision": 1},
+    {"id": "ding", "code": "RM-04", "edition": "first-edition", "revision": 1}
+  ],
+  "groups": [["jia", "yi"], ["bing", "ding"]]
+}
+
+###
+
+# 17. The notary reports the drawn tag number (omit tag_number for a uniform
+#     service-side draw). Each cylinder opens exactly once.
+POST {{base}}/v1/actions/draw-lottery-tag
+Content-Type: application/json
+
+{
+  "cylinder": "lottery-demo-cyl",
+  "tag_number": 1
+}
+
+###
+
+# 18. The auditor returns per-entry imprint results for the drawn tag.
+#     The report is 2 * found (the unbiased half-sampling estimator); entries
+#     confirmed misprinted are pinned to their exact batch/revision original.
+POST {{base}}/v1/actions/submit-lottery-verification
+Content-Type: application/json
+
+{
+  "cylinder": "lottery-demo-cyl",
+  "verifications": [
+    {"id": "jia", "misprinted": true},
+    {"id": "bing", "misprinted": true}
+  ]
+}
+
+###
+
+# 19. Read back the original edition, all twelve tags, the drawn original and
+#     the report as they stood at completion.
+POST {{base}}/v1/actions/read-lottery-cylinder
+Content-Type: application/json
+
+{
+  "cylinder": "lottery-demo-cyl"
+}
+
+###
+
+# 20. List quarantined misprint originals (exact entity/batch/revision keys).
+POST {{base}}/v1/actions/list-misprint-originals
+Content-Type: application/json
+
+{}

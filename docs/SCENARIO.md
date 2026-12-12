@@ -19,3 +19,12 @@
 | 13 | `replay-reading-trace` | `changed`、`outcome` |
 | 14 | `resolve-repair-case` | `status`、`report` |
 | 15 | `review-reading-trace` | `review_sequence` |
+
+抽签查错印另有独立端到端夹具 `fixtures/lottery-demo.json`（配筒→公证员报签号→
+逐条验印→回读→重复开筒 409）：
+
+```sh
+python3 -m service --db state/lottery-demo.sqlite3 demo --scenario fixtures/lottery-demo.json
+```
+
+配筒的数学规则、两边最优值与 Pareto 落点见 [LOTTERY.md](LOTTERY.md)。

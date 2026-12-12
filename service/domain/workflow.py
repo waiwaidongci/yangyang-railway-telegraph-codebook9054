@@ -1,5 +1,5 @@
 """Expose publication, integrity checking, and contextual reading-room actions."""
-from . import intake, locator, projection, semantics, verify
+from . import intake, locator, lottery, projection, semantics, verify
 
 
 def configure(db):
@@ -7,6 +7,7 @@ def configure(db):
     projection.setup(db)
     verify.setup(db)
     locator.setup(db)
+    lottery.setup(db)
 
 
 ACTIONS = {
@@ -36,6 +37,30 @@ ACTIONS = {
     'open-repair-case': verify.open_case,
     'resolve-repair-case': verify.finish_case,
     'track-recurring-findings': verify.recurring_issues,
+    # Tag-cylinder lottery audit for restored codebook editions.
+    'configure-lottery-cylinder': lottery.configure,
+    'draw-lottery-tag': lottery.draw,
+    'submit-lottery-verification': lottery.verify,
+    'read-lottery-cylinder': lottery.read,
+    'list-lottery-cylinders': lottery.list_cylinders,
+    'list-misprint-originals': lottery.list_flags,
+    # Aliases using the codebook/cylinder vocabulary of the operating brief.
+    'configure-codebook-cylinder': lottery.configure,
+    'configure-tag-cylinder': lottery.configure,
+    'build-lottery-cylinder': lottery.configure,
+    'prepare-codebook-cylinder': lottery.configure,
+    'open-codebook-cylinder': lottery.draw,
+    'open-lottery-cylinder': lottery.draw,
+    'draw-codebook-tag': lottery.draw,
+    'draw-cylinder-tag': lottery.draw,
+    'record-codebook-verification': lottery.verify,
+    'record-lottery-verification': lottery.verify,
+    'submit-codebook-verification': lottery.verify,
+    'verify-lottery-tag': lottery.verify,
+    'read-codebook-cylinder': lottery.read,
+    'read-tag-cylinder': lottery.read,
+    'get-lottery-cylinder': lottery.read,
+    'cylinder-detail': lottery.read,
 }
 
 REPLAY_ACTIONS = set()
